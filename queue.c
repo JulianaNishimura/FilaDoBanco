@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include "queue.h"
 
 t_queue* newQueue(int size){
@@ -24,53 +25,62 @@ int isEmpty(t_queue* queue){
     return (queue->size == 0 || queue == NULL);
 }
 
-int front(t_queue* queue){
-    if (isEmpty(queue)) return -1;
-    
+char* front(t_queue* queue){
+    if (isEmpty(queue)) return NULL;
     return queue->items[queue->front];
 }
 
-int rear(t_queue* queue){
-    if (isEmpty(queue)) return -1;
-    
+char* rear(t_queue* queue){
+    if (isEmpty(queue)) return NULL;
     return queue->items[queue->rear];
 }
 
-int enqueue(t_queue* queue, char *x){
-    if (size(queue) == queue->maxsize) return 0;
+int enqueue(t_queue *queue, char *x) {
+    if (queue == NULL || x == NULL) return 0;
+    if (queue->size == queue->maxsize) return 0;
 
+    char *copia = malloc((strlen(x) + 1) * sizeof(char));
+    if (copia == NULL) return 0;
+
+    strcpy(copia, x);
     queue->rear = (queue->rear + 1) % queue->maxsize;
-    queue->items[queue->rear] = x;
+    queue->items[queue->rear] = copia;
     queue->size++;
     return 1;
 }
 
-int dequeue(t_queue* queue, char **x){
-    if(isEmpty(queue)) return 0;
+int dequeue(t_queue *queue, char *x) {
+    if (isEmpty(queue) || x == NULL) return 0;
 
-    **x = queue->items[queue->front];
-    queue->front = (queue->front+1) % queue->maxsize;
+    strcpy(x, queue->items[queue->front]);
+    free(queue->items[queue->front]);
+    queue->front = (queue->front + 1) % queue->maxsize;
     queue->size--;
     return 1;
 }
 
-void printQueue(t_queue* queue){
+void printQueue(t_queue *queue) {
     if (isEmpty(queue)) return;
 
     printf("Queue: ");
     int index = queue->front;
 
     for (int i = 0; i < queue->size; i++) {
-        printf("%d ", queue->items[index]);
+        printf("%s ", queue->items[index]);
         index = (index + 1) % queue->maxsize;
     }
-    
+
     printf("\n");
 }
 
-void destroyQueue(t_queue* queue){
-    if(queue == NULL) return;
+void destroyQueue(t_queue *queue) {
+    if (queue == NULL) return;
 
+    while (!isEmpty(queue)) {
+        free(queue->items[queue->front]);
+        queue->front = (queue->front + 1) % queue->maxsize;
+        queue->size--;
+    }
     free(queue->items);
     free(queue);
 }
