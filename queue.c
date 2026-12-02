@@ -2,36 +2,75 @@
 #include <stdlib.h>
 #include "queue.h"
 
+t_queue* newQueue(int size){
+    t_queue *queue = malloc(sizeof(t_queue));
+    if(queue==NULL){
+        return NULL;
+    }
 
+    queue->items = malloc(size * sizeof(char*));
+    queue->size = 0;
+    queue->maxsize = size;
+    queue->rear = -1;
+    queue->front = 0;
+    return queue;
+}
 
-t_queue* newQueue(int){
+int size(t_queue* queue){
+    return queue->size;
+}
 
-};
+int isEmpty(t_queue* queue){
+    return (queue->size == 0 || queue == NULL);
+}
 
-int size(t_queue*){
+int front(t_queue* queue){
+    if (isEmpty(queue)) return -1;
+    
+    return queue->items[queue->front];
+}
 
-};
-int isEmpty(t_queue*){
+int rear(t_queue* queue){
+    if (isEmpty(queue)) return -1;
+    
+    return queue->items[queue->rear];
+}
 
-};
+int enqueue(t_queue* queue, char *x){
+    if (size(queue) == queue->maxsize) return 0;
 
-int front(t_queue*){
+    queue->rear = (queue->rear + 1) % queue->maxsize;
+    queue->items[queue->rear] = x;
+    queue->size++;
+    return 1;
+}
 
-};
-int rear(t_queue*){
+int dequeue(t_queue* queue, char **x){
+    if(isEmpty(queue)) return 0;
 
-};
+    **x = queue->items[queue->front];
+    queue->front = (queue->front+1) % queue->maxsize;
+    queue->size--;
+    return 1;
+}
 
-int enqueue(t_queue*, int ){
+void printQueue(t_queue* queue){
+    if (isEmpty(queue)) return;
 
-};
-int dequeue(t_queue*, int*){
+    printf("Queue: ");
+    int index = queue->front;
 
-};
+    for (int i = 0; i < queue->size; i++) {
+        printf("%d ", queue->items[index]);
+        index = (index + 1) % queue->maxsize;
+    }
+    
+    printf("\n");
+}
 
-void printQueue(t_queue*){
+void destroyQueue(t_queue* queue){
+    if(queue == NULL) return;
 
-};
-void destroyQueue(t_queue*){
-
-};
+    free(queue->items);
+    free(queue);
+}
