@@ -1,6 +1,6 @@
 #ifndef circular_queue_h
 #define circular_queue_h
-typedef struct queue {
+typedef struct {
     char **items;
     int maxsize;
     int front;
